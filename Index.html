@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QML WEB</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6fb;
+ color:#222;
+}
+header{
+ background:#142b52;
+ color:white;
+ padding:25px 15px;
+ text-align:center;
+}
+header h1{margin:0;font-size:32px}
+header p{margin-bottom:0}
+nav{
+ background:white;
+ padding:15px;
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+button{
+ border:0;
+ padding:11px 16px;
+ border-radius:7px;
+ background:#1769e0;
+ color:white;
+ cursor:pointer;
+}
+button:hover{background:#104ba8}
+.search{
+ display:block;
+ width:90%;
+ max-width:600px;
+ margin:20px auto;
+ padding:14px;
+ border:1px solid #ccc;
+ border-radius:8px;
+ font-size:16px;
+}
+main{
+ max-width:1100px;
+ margin:auto;
+ padding:15px;
+}
+h2{color:#142b52}
+.articles{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+ gap:20px;
+}
+.card{
+ background:white;
+ border-radius:12px;
+ overflow:hidden;
+ box-shadow:0 3px 12px #00000012;
+}
+.card img{
+ width:100%;
+ height:170px;
+ object-fit:cover;
+}
+.content{padding:16px}
+.content h3{margin-top:0}
+.content p{line-height:1.6;color:#555}
+.tag{color:#1769e0;font-weight:bold}
+#reader{
+ display:none;
+ background:white;
+ padding:25px;
+ border-radius:12px;
+ margin-top:20px;
+ line-height:1.8;
+}
+#reader img{width:100%;max-height:300px;object-fit:cover}
+footer{
+ background:#142b52;
+ color:white;
+ text-align:center;
+ padding:25px;
+ margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>QML WEB</h1>
+<p>Your world of information and knowledge</p>
+</header>
+
+<nav>
+<button onclick="filterArticles('All')">All Articles</button>
+<button onclick="filterArticles('Technology')">Technology</button>
+<button onclick="filterArticles('Education')">Education</button>
+<button onclick="filterArticles('Entertainment')">Entertainment</button>
+<button onclick="filterArticles('News')">News</button>
+</nav>
+
+<input class="search" id="search"
+placeholder="Search for articles..."
+oninput="searchArticles()">
+
+<main>
+<h2>Latest Articles</h2>
+
+<div class="articles" id="articles"></div>
+
+<div id="reader">
+<button onclick="closeArticle()">← Back to Articles</button>
+<div id="articleDetails"></div>
+</div>
+</main>
+
+<footer>
+<h2 style="color:white">QML WEB</h2>
+<p>Learn something new every day.</p>
+<p>© 2026 QML WEB. All rights reserved.</p>
+</footer>
+
+<script>
+const data=[
+{
+title:"How to Learn Programming",
+category:"Education",
+image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800",
+description:"Start your programming journey today.",
+article:"Programming is the process of giving instructions to computers. Beginners can start with HTML, CSS and JavaScript. Practise regularly, build small projects and learn from your mistakes."
+},
+{
+title:"The Future of Technology",
+category:"Technology",
+image:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=800",
+description:"Discover how technology is changing the world.",
+article:"Technology is changing how people communicate, learn and work. Artificial intelligence, robotics and computers are important parts of modern technology."
+},
+{
+title:"Benefits of Reading Books",
+category:"Education",
+image:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800",
+description:"Discover why reading is important.",
+article:"Reading helps people learn new words, improve their knowledge and develop their imagination. Reading regularly is a useful habit for students."
+},
+{
+title:"The World of Entertainment",
+category:"Entertainment",
+image:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800",
+description:"Explore movies, music and entertainment.",
+article:"Entertainment includes movies, music, sports and other activities. It provides enjoyment and can bring people together."
+},
+{
+title:"Understanding the News",
+category:"News",
+image:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800",
+description:"Learn why staying informed matters.",
+article:"News helps people understand events happening around them. Always check reliable sources before believing or sharing a story."
+}
+];
+
+function displayArticles(list){
+ const area=document.getElementById("articles");
+ area.innerHTML="";
+ list.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const img=document.createElement("img");
+  img.src=item.image;
+  img.alt=item.title;
+  img.loading="lazy";
+  const content=document.createElement("div");
+  content.className="content";
+  content.innerHTML=
+   '<span class="tag"></span><h3></h3><p></p>';
+  content.querySelector(".tag").textContent=item.category;
+  content.querySelector("h3").textContent=item.title;
+  content.querySelector("p").textContent=item.description;
+  const btn=document.createElement("button");
+  btn.textContent="Read More";
+  btn.onclick=()=>openArticle(item);
+  content.appendChild(btn);
+  card.append(img,content);
+  area.appendChild(card);
+ });
+}
+
+function filterArticles(category){
+ document.getElementById("reader").style.display="none";
+ document.getElementById("articles").style.display="grid";
+ document.getElementById("search").value="";
+ const results=category==="All"?data:
+ data.filter(item=>item.category===category);
+ displayArticles(results);
+}
+
+function searchArticles(){
+ const term=document.getElementById("search").value.toLowerCase();
+ const results=data.filter(item=>
+ item.title.toLowerCase().includes(term)||
+ item.category.toLowerCase().includes(term)||
+ item.description.toLowerCase().includes(term)
+ );
+ document.getElementById("reader").style.display="none";
+ document.getElementById("articles").style.display="grid";
+ displayArticles(results);
+}
+
+function openArticle(item){
+ document.getElementById("articles").style.display="none";
+ const reader=document.getElementById("reader");
+ reader.style.display="block";
+ const details=document.getElementById("articleDetails");
+ details.innerHTML="";
+ const heading=document.createElement("h2");
+ heading.textContent=item.title;
+ const image=document.createElement("img");
+ image.src=item.image;
+ image.alt=item.title;
+ const category=document.createElement("p");
+ category.textContent="Category: "+item.category;
+ const paragraph=document.createElement("p");
+ paragraph.textContent=item.article;
+ details.append(heading,image,category,paragraph);
+ window.scrollTo(0,0);
+}
+
+function closeArticle(){
+ document.getElementById("reader").style.display="none";
+ document.getElementById("articles").style.display="grid";
+}
+
+displayArticles(data);
+</script>
+
+</body>
+  </html>
+  
